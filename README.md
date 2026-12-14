@@ -24,9 +24,9 @@ ABI. Video sessions use an NVIDIA GPU and require the CUDA-compatible driver
 specified by the installed [pixtreme](https://pypi.org/project/pixtreme/) release;
 NVDEC and NVENC also need a GPU and driver that support the selected codec.
 
-The direct runtime dependencies are `pixtreme>=3.3.0`,
-`pixtreme-transport>=0.68.0`, `pixtreme-transport-ffmpeg>=0.13.0`,
-`pixtreme-transport-nvdec>=0.20.0` and `pixtreme-transport-nvenc>=0.19.0`.
+The direct runtime dependencies are `pixtreme>=3.8.1`,
+`pixtreme-transport>=0.69.0`, `pixtreme-transport-ffmpeg>=0.14.0`,
+`pixtreme-transport-nvdec>=0.21.0` and `pixtreme-transport-nvenc>=0.20.0`.
 All three codec companions are installed whichever library a session selects.
 Python installation resolves these packages and their own dependencies.
 
