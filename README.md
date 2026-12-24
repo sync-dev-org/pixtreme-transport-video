@@ -25,7 +25,7 @@ specified by the installed [pixtreme](https://pypi.org/project/pixtreme/) releas
 NVDEC and NVENC also need a GPU and driver that support the selected codec.
 
 The direct runtime dependencies are `pixtreme>=3.10.2`,
-`pixtreme-transport>=0.72.0`, `pixtreme-transport-ffmpeg>=0.15.4`,
+`pixtreme-transport>=0.75.1`, `pixtreme-transport-ffmpeg>=0.15.4`,
 `pixtreme-transport-nvdec>=0.21.0` and `pixtreme-transport-nvenc>=0.21.0`.
 All three codec companions are installed whichever library a session selects.
 Python installation resolves these packages and their own dependencies.
@@ -58,6 +58,13 @@ picture and timing. To write, put the processed transport frames into
 call `target.join()` to wait for all writes. Close the target in a `finally`
 block. Run the producer and consumer concurrently when filling a blocking buffer
 beyond its capacity.
+
+`close()` can raise after the session has closed, for example to report an
+earlier write failure, and also while the session is still open. Keep the
+session referenced until you know that it has closed: `source.closed` is true
+for a closed input, and `target.last_completed_frame()` returns, even with
+`None`, for a closed output that had opened. Otherwise call `close()` again.
+Some GPU errors persist until the process ends and keep the session open.
 
 Input publishes decoded pictures in display order as quickly as its blocking
 buffer accepts them, drains delayed pictures at the end of the file and supplies
@@ -200,7 +207,9 @@ in C, or `pixtreme::transport::module::create_entrance` and `create_exit` from
 `<pixtreme/transport/module.h>` in C++, passing the module name `video`.
 Supply the device, caller-owned blocking buffer, output settings where needed,
 and the same video options shown above. Open each returned session to begin
-I/O, and close sessions before releasing their owned handles.
+I/O, and close sessions before releasing their owned handles. If closing fails,
+keep the handle until `pixtreme_transport_entrance_is_closed` or a successful
+`pixtreme_transport_exit_last_completed_frame` confirms that it has closed.
 
 C users write packets with `pixtreme/transport/video/c/packet_writer.h` and
 convert NVENC output with `pixtreme_transport_video_packet_from_nvenc` and
