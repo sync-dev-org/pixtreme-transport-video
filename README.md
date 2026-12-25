@@ -76,6 +76,13 @@ empty and open. Closing and draining the buffer finishes output.
 `Pacing.CORE_CLOCK` with FIFO selection is also accepted; it writes the pictures,
 repeats and audio supplied by the core at its output cadence.
 
+Input opens and reads a file with audio twice, once for pictures and once for
+sound. Such a `path` must name a regular file; a named pipe or another path that
+supplies its bytes only once fails before the first picture. Do not replace the
+file at `path` while an input is using it. A file without audio is read once and
+has no such limit. Audio after the end of the last picture belongs to no picture
+and is not read.
+
 Output writes the container to a temporary file in the destination directory
 and replaces `path` only after the container trailer and the file close succeed.
 A failure or a requested stop removes the temporary file and leaves an existing
