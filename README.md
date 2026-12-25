@@ -96,6 +96,7 @@ Options are strings, supplied as a mapping or an iterable of name/value pairs.
 | `encode.pixel_format` | Not accepted | Encoded pixel format; H.264 and HEVC default to 8-bit YUV 4:2:0, other codecs require it |
 | `encode.video_option.<name>`, `encode.audio_option.<name>` | Not accepted | FFmpeg AVOptions for the video or audio encoder; FFmpeg only |
 | `encode.nvenc.<name>` | Not accepted | NVENC encode settings; NVENC only |
+| `conversion.allow_gamma` | Not accepted | `"true"` or `"false"` (default); `"true"` permits converting later pictures to the gamma of the file's first picture |
 
 Paths are literal filenames, including `%` and `%%`. A `%0Nd` number field is
 rejected; use pixtreme-transport-sequence for numbered images. The selected
