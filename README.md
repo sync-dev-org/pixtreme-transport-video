@@ -25,7 +25,7 @@ specified by the installed [pixtreme](https://pypi.org/project/pixtreme/) releas
 NVDEC and NVENC also need a GPU and driver that support the selected codec.
 
 The direct runtime dependencies are `pixtreme>=3.15.2`,
-`pixtreme-transport>=0.84.0`, `pixtreme-transport-ffmpeg>=0.21.0`,
+`pixtreme-transport>=0.86.0`, `pixtreme-transport-ffmpeg>=0.21.0`,
 `pixtreme-transport-nvdec>=0.27.0` and `pixtreme-transport-nvenc>=0.24.0`.
 All three codec companions are installed whichever library a session selects.
 Python installation resolves these packages and their own dependencies.
