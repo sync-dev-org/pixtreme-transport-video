@@ -25,8 +25,8 @@ specified by the installed [pixtreme](https://pypi.org/project/pixtreme/) releas
 NVDEC and NVENC also need a GPU and driver that support the selected codec.
 
 The direct runtime dependencies are `pixtreme>=3.14.2`,
-`pixtreme-transport>=0.83.0`, `pixtreme-transport-ffmpeg>=0.18.0`,
-`pixtreme-transport-nvdec>=0.24.0` and `pixtreme-transport-nvenc>=0.22.0`.
+`pixtreme-transport>=0.83.0`, `pixtreme-transport-ffmpeg>=0.19.0`,
+`pixtreme-transport-nvdec>=0.24.0` and `pixtreme-transport-nvenc>=0.23.0`.
 All three codec companions are installed whichever library a session selects.
 Python installation resolves these packages and their own dependencies.
 
@@ -96,6 +96,7 @@ Options are strings, supplied as a mapping or an iterable of name/value pairs.
 |---|---|---|
 | `path` | Required video filename | Required video filename; its extension must select one container by the `PacketWriter` extension rule below |
 | `decode.library` | `nvdec` (default) or `ffmpeg` | Not accepted |
+| `decode.allow_corrupted` | `"true"` or `"false"` (default) | Not accepted |
 | `provide_mv_residual` | `"true"` or `"false"` (default) | Not accepted |
 | `encode.library` | Not accepted | `nvenc` (default) or `ffmpeg` |
 | `encode.video` | Not accepted | Video codec: `h264` (default), `hevc` or `av1` with NVENC; an FFmpeg encoder name, default `libopenh264`, with FFmpeg |
@@ -111,6 +112,43 @@ decoding or encoding library never falls back to another library; a codec,
 format or setting that it cannot handle fails before the first picture with the
 reason. Software decoding passes FFmpeg pixel formats that pixtreme can
 represent without conversion and refuses others with the decoder's reason.
+
+By default, input fails when the demuxer marks a video packet as corrupt. Set
+`decode.allow_corrupted` to `"true"` to continue past recoverable input damage.
+Every published picture then has a Boolean `corrupted` side-data value. True
+means that the picture may be affected by missing or damaged input. False means
+the input has no known evidence of damage affecting that picture. The flag
+clears at a clean H.264 IDR or HEVC IRAP that the decoder identifies after the
+damage. If the decoder cannot identify a recovery picture, the flag stays set
+through the end of the file. A picture the decoder reports as damaged always
+carries `true`.
+
+During recovery, including the first clean recovery picture, input compares
+each presentation timestamp with the time of the last assigned picture number.
+For a gap of whole frame periods within ten seconds, input skips the missing
+numbers and their audio intervals and marks the next picture with `drop`.
+It discards pictures up to ten seconds late without advancing audio. Seeking
+to a missing number or using it as a playback range endpoint fails. Playback
+is shorter because skipped pictures and audio are omitted.
+
+A missing, repeated or off-cadence timestamp advances the comparison time by
+one frame period. A jump of more than ten seconds in either direction advances
+one number and resets the comparison time to the new timestamp. Missing or
+shifted timestamps can hide gaps and leave audio out of sync. A marked audio
+packet or recoverable audio error leaves a gap until audio can resume at a
+known timestamp. Loss that the demuxer and decoder do not report can go
+undetected, including the loss of a whole picture or an audio PES header.
+
+During video recovery, NVDEC also skips input it rejects as unsupported if
+the error is nonfatal and `provide_mv_residual` is off. If NVDEC rejects all
+remaining input, playback can end normally after the last available picture.
+An unsupported format reported outside recovery or during the final decoder
+flush still stops playback. Fatal errors and damaged input that yields no
+pictures always fail.
+
+With FFmpeg, losing an entire reference picture can cause later pictures to be
+omitted. For AV1, FFmpeg omits pictures it cannot decode even when continuation
+is enabled.
 
 When `provide_mv_residual` is `"true"` with NVDEC and HEVC (Main or Main 10,
 4:2:0, 8 or 10 bit, progressive), every frame carries the decoder's `mv` and
